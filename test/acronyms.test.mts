@@ -14,6 +14,7 @@ import {
   projectAcronyms,
   resolveAcronyms,
   resolveDefaultAcronyms,
+  resolveGlossaryAcronyms,
   validateAcronym,
 } from '../dist/index.js'
 
@@ -74,6 +75,28 @@ test('projected layer filters excluded words like IT, Win, and Web while retaini
   assert.equal(keys.has('win'), false)
   assert.equal(keys.has('web'), false)
   assert.equal(keys.has('acpi'), true)
+})
+
+test('effective glossary projects mixed names and preserves scoped masks without importing aliases', () => {
+  const rules = [
+    { from: 'zqx工具', to: 'ZQX工具', mixed: true, source: 'base' },
+    { from: 'it', to: 'IT', source: 'base' },
+    { from: '私有', to: 'DSH', source: 'user' },
+    { from: 'A P I', to: null, source: 'project' },
+    { from: 'F O O', to: 'ZXQ', source: 'project' },
+    { from: 'XYZ', to: 'ABC', source: 'project' },
+    { from: 'ABC', to: 'XYZ', source: 'user' },
+    { from: '新拼写', to: 'LOG', source: 'project' },
+    { from: 'LOG', to: null, source: 'user' },
+  ]
+  const opts = { layers: ['user', 'project'], keyOf: acronymKey, cycles: new Set(['xyz', 'abc']) }
+  const local = resolveGlossaryAcronyms(rules, { ...opts, baseEnabled: false })
+  assert.deepEqual(local.entries, [{ term: 'DSH', source: 'user' }, { term: 'LOG', source: 'project' }])
+  assert.deepEqual(local.disabled, ['ABC', 'api', 'XYZ'])
+  const full = resolveGlossaryAcronyms(rules, { ...opts, baseEnabled: true })
+  assert.ok(full.entries.some(e => e.term === 'ZQX' && e.source === 'projected'))
+  assert.ok(!full.entries.some(e => ['API', 'IT', 'ABC', 'XYZ'].includes(e.term)))
+  assert.deepEqual(full.disabled, local.disabled)
 })
 
 test('generic ordered layers honor precedence, protective disabled masks, and explicit user overrides', () => {

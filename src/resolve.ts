@@ -156,3 +156,45 @@ export function resolveDefaultAcronyms(options?: DefaultAcronymOptions): Resolve
   }
   return resolveAcronyms(layers, options)
 }
+
+export interface GlossaryRule {
+  readonly from: string
+  readonly to: string | null
+  readonly source: string
+  readonly mixed?: boolean
+}
+
+export interface GlossaryAcronymOptions {
+  readonly baseEnabled: boolean
+  /** Personal sources in ascending order of precedence. */
+  readonly layers: readonly string[]
+  readonly keyOf: (text: string) => string
+  readonly cycles: ReadonlySet<string>
+}
+
+/** Project effective spellings without interpreting aliases as acronym rewrites. */
+export function resolveGlossaryAcronyms(
+  rules: Iterable<GlossaryRule>,
+  { baseEnabled, layers, keyOf, cycles }: GlossaryAcronymOptions,
+): ResolvedAcronymCatalogue {
+  const projected: string[] = []
+  const personal = new Map(layers.map(source => [source, { source, entries: [] as string[], disabled: [] as string[], applyExcluded: false }]))
+  for (const { from, to, source, mixed } of rules) {
+    const key = keyOf(from)
+    const target = cycles.has(key) ? null : to?.trim()
+    if (source === 'base') {
+      if (baseEnabled && target) projected.push(mixed ? /^[a-z0-9]+/i.exec(target)?.[0] ?? target : target)
+      continue
+    }
+    const layer = personal.get(source)
+    if (!layer) continue
+    // An explicit spaced alias owns its occurrence. Only a mute also masks the compact key.
+    const spaced = /^[a-z0-9](?: [a-z0-9]){1,7}$/i.test(key)
+    if (!target) {
+      const muted = spaced ? key.replaceAll(' ', '') : from.trim()
+      if (validateAcronym(muted)) layer.disabled.push(muted)
+    } else if (!spaced && isProjectableAcronym(target)) layer.entries.push(target)
+  }
+  const extraLayers = [...personal.values()]
+  return baseEnabled ? resolveDefaultAcronyms({ projected, extraLayers }) : resolveAcronyms(extraLayers)
+}

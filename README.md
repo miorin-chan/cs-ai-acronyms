@@ -33,6 +33,11 @@ const custom = resolveAcronyms([
 ])
 ```
 
+Use `resolveGlossaryAcronyms(rules, { baseEnabled, layers, keyOf, cycles })` for effective glossary rules.
+Supply the ordered personal source names, the glossary key function and the set of cyclic keys.
+Spaced aliases remain explicit rules.
+Muting a spaced spelling masks its compact acronym.
+
 ## Updating the upstream snapshot
 
 The offline snapshot in `src/upstream-data.ts` is generated from `@cspell/dict-software-terms` (MIT).

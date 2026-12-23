@@ -8,10 +8,13 @@ export {
   projectAcronyms,
   resolveAcronyms,
   resolveDefaultAcronyms,
+  resolveGlossaryAcronyms,
   validateAcronym,
   type AcronymEntry,
   type AcronymLayer,
   type DefaultAcronymOptions,
+  type GlossaryAcronymOptions,
+  type GlossaryRule,
   type ResolveAcronymsOptions,
   type ResolvedAcronymCatalogue,
 } from './resolve.js'

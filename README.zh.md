@@ -32,6 +32,10 @@ const custom = resolveAcronyms([
 ])
 ```
 
+已有生效词表时，使用 `resolveGlossaryAcronyms(rules, { baseEnabled, layers, keyOf, cycles })`。
+传入基础库开关、按优先级从低到高排列的个人来源名、规范键函数和循环键集合。
+显式分写别名留给词表核对，停用分写形式会屏蔽对应的紧凑缩写。
+
 ## 刷新上游快照
 
 `src/upstream-data.ts` 中的离线快照由 `@cspell/dict-software-terms`（MIT）经清洗脚本生成。

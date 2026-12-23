@@ -98,6 +98,13 @@ export interface AcronymLayer {
   更高优先级的层若重新在 `entries` 中声明该词，则恢复生效并移出 `disabled`。
 - 提供默认基座组装辅助 `resolveDefaultAcronyms(extraLayers?)` 与词条合法性校验 `validateAcronym`。
 
+### 5. 词表投影
+
+`resolveGlossaryAcronyms` 使用调用方已合并的规则、规范键函数与循环成员集合，按给定的个人层顺序生成目录。
+基础层开启时，混排术语的英文前缀和普通标准写法一起接受公共筛选。
+关闭时只应用个人层。分写别名由原词表核对，停用分写形式会屏蔽对应的紧凑键。
+循环成员同样保留掩码。
+
 ## 不变量
 
 1. **零运行时依赖、零 DSH 依赖**：全环境 ESM + `.d.ts`，运行期零 `node:fs` 读取，浏览器与 Node 均可直接静态导入；
