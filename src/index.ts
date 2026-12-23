@@ -4,6 +4,7 @@ export {
   AcronymValidationError,
   acronymKey,
   assertValidAcronym,
+  isProjectableAcronym,
   projectAcronyms,
   resolveAcronyms,
   resolveDefaultAcronyms,

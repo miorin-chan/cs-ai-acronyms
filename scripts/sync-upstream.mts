@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { EXCLUDED_ACRONYM_KEYS } from '../src/excluded.ts'
+import { isProjectableAcronym } from '../src/resolve.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const expectedLicense = readFileSync(join(root, 'licenses/cspell-software-terms-MIT.txt'), 'utf8').trim()
@@ -34,9 +35,7 @@ const UPSTREAM_REJECT = new Set([
 ].map(s => s.toLowerCase()))
 
 const UPPER = /^[A-Z]{2,6}$/
-const MIXED = /^(?:[a-z][A-Z]{2,4}|[A-Z][a-z][A-Z]{1,4}|[A-Z]{1,2}aaS)$/
-const ALNUM = /^(?=[A-Za-z0-9]{2,5}$)(?!.*\d\d)(?!.*[a-z]{2})(?=.*[A-Z])(?=.*[0-9])[A-Z][A-Za-z0-9]*$/
-const PLURAL = /^[A-Z]{2,}s$/
+const TRAILING_LOWER = /^[A-Z]{2,3}[a-z]$/
 
 function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(`Upstream sync failed: ${message}`)
@@ -49,9 +48,7 @@ function cleanLines(text: string): string[] {
     if (!line || line.startsWith('#')) continue
     // Strip CSpell directive prefixes (! forbid, ~ case-insensitive, + compound, * wildcard).
     const token = line.replace(/^[!~+*]+/u, '').trim()
-    if (!token || /[^A-Za-z0-9]/.test(token)) continue
-    if (token.length < 2 || token.length > 6 || PLURAL.test(token)) continue
-    if (!UPPER.test(token) && !MIXED.test(token) && !ALNUM.test(token)) continue
+    if (!token || token.length > 6 || !isProjectableAcronym(token) || TRAILING_LOWER.test(token)) continue
     const key = token.toLowerCase()
     if (EXCLUDED_ACRONYM_KEYS.has(key) || UPSTREAM_REJECT.has(key)) continue
     out.push(token)

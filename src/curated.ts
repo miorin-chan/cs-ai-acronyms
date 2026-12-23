@@ -22,7 +22,7 @@ export const CURATED_UPPERCASE: readonly string[] = [
   'SIMD', 'SRAM', 'SSD', 'SSE', 'TLB', 'UEFI', 'USB', 'VGA', 'VPU', 'WAV', 'XFS', 'ZFS',
   // Networking, security, and protocols
   'ABAC', 'AES', 'ARP', 'BGP', 'CDN', 'CNAME', 'CORS', 'CSRF', 'DHCP', 'DNS', 'DTLS', 'EAP',
-  'FTP', 'FTPS', 'GRPC', 'HMAC', 'HTTP', 'HTTPS', 'IAM', 'ICMP', 'IMAP', 'IPC', 'IPFS', 'JWK',
+  'FTP', 'FTPS', 'HMAC', 'HTTP', 'HTTPS', 'IAM', 'ICMP', 'IMAP', 'IPC', 'IPFS', 'JWK',
   'JWKS', 'JWT', 'LAN', 'LDAP', 'MAC', 'MIME', 'MITM', 'MPLS', 'MQTT', 'MTLS', 'NAT', 'NTP',
   'OIDC', 'OSPF', 'OTP', 'PIN', 'PKCE', 'PKI', 'QUIC', 'RBAC', 'RDP', 'RFC', 'RPC', 'RSA',
   'RTSP', 'SAML', 'SFTP', 'SHA', 'SIP', 'SMTP', 'SNMP', 'SSH', 'SSID', 'SSL', 'SSO', 'SSRF',
@@ -52,11 +52,8 @@ export const CURATED_ALPHANUMERIC: readonly string[] = [
   'S3', 'W3C', 'X509',
 ]
 
-// Deduplicate by case-folded key with mixed-case / alphanumeric preferred over all-caps duplicates (e.g. gRPC over GRPC).
-const curatedMap = new Map<string, string>()
-for (const list of [CURATED_UPPERCASE, CURATED_MIXED_CASE, CURATED_ALPHANUMERIC]) {
-  for (const term of list) curatedMap.set(term.toLowerCase(), term)
-}
-
-export const CURATED_ACRONYMS: readonly string[] = [...curatedMap.values()]
-  .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en'))
+export const CURATED_ACRONYMS: readonly string[] = [
+  ...CURATED_UPPERCASE,
+  ...CURATED_MIXED_CASE,
+  ...CURATED_ALPHANUMERIC,
+].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en'))

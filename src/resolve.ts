@@ -45,9 +45,9 @@ export class AcronymValidationError extends Error {
 }
 
 const VALID_ACRONYM = /^(?=.*[A-Za-z])[A-Za-z0-9]{2,8}$/
-const PROJECTABLE_UPPER = /^[A-Z]{2,6}$/
-const PROJECTABLE_MIXED = /^(?:[a-z][A-Z]{2,4}|[A-Z][a-z][A-Z]{1,4}|[A-Z]{1,2}aaS|[A-Z]{2,3}[a-z])$/
-const PROJECTABLE_ALNUM = /^(?=[A-Za-z0-9]{2,5}$)(?!.*\d\d)(?!.*[a-z]{2})(?=.*[A-Z])(?=.*[0-9])[A-Z][A-Za-z0-9]*$/
+const UPPER_ACRONYM = /^[A-Z]{2,6}$/
+const MIXED_ACRONYM = /^(?:[a-z][A-Z]{2,4}|[A-Z][a-z][A-Z]{1,4}|[A-Z]{1,2}aaS|[A-Z]{2,3}[a-z])$/
+const ALNUM_ACRONYM = /^(?=[A-Za-z0-9]{2,5}$)(?!.*\d\d)(?!.*[a-z]{2})(?=.*[A-Z])(?=.*[0-9])[A-Z][A-Za-z0-9]*$/
 const PLURAL_ACRONYM = /^[A-Z]{2,}s$/
 
 export function acronymKey(term: string): string {
@@ -56,6 +56,11 @@ export function acronymKey(term: string): string {
 
 export function validateAcronym(term: unknown): term is string {
   return typeof term === 'string' && VALID_ACRONYM.test(term)
+}
+
+export function isProjectableAcronym(term: string): boolean {
+  if (!VALID_ACRONYM.test(term) || PLURAL_ACRONYM.test(term)) return false
+  return UPPER_ACRONYM.test(term) || MIXED_ACRONYM.test(term) || ALNUM_ACRONYM.test(term)
 }
 
 export function assertValidAcronym(term: unknown): string {
@@ -78,11 +83,9 @@ export function projectAcronyms(terms: readonly string[]): readonly string[] {
   for (const raw of terms) {
     if (typeof raw !== 'string') continue
     const term = raw.trim()
-    if (!VALID_ACRONYM.test(term) || PLURAL_ACRONYM.test(term)) continue
-    if (PROJECTABLE_UPPER.test(term) || PROJECTABLE_MIXED.test(term) || PROJECTABLE_ALNUM.test(term)) {
-      const key = term.toLowerCase()
-      if (!seen.has(key)) seen.set(key, term)
-    }
+    if (!isProjectableAcronym(term)) continue
+    const key = term.toLowerCase()
+    if (!seen.has(key)) seen.set(key, term)
   }
   return [...seen.values()].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en'))
 }
