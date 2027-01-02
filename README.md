@@ -44,7 +44,7 @@ The offline snapshot in `src/upstream-data.ts` is generated from `@cspell/dict-s
 To refresh and re-verify the upstream release and `LICENSE` file:
 
 ```sh
-npm run sync:upstream
+pnpm run sync:upstream
 ```
 
 See [DESIGN.md](DESIGN.md) for data scope, exclusion principles, and invariants,

@@ -12,4 +12,4 @@ Package-specific rules for `@miorin/cs-ai-acronyms`, supplementing the enclosing
   and keep `licenses/` and `THIRD-PARTY-NOTICES.md` synchronized.
 - Keep project-specific private acronyms (such as `DSH`) out of the public catalogue;
   callers supply them through user global or workspace layers in `resolveAcronyms`.
-- Use Node.js 22.18 or newer and run `npm run check` and `npm pack --dry-run` before reporting complete.
+- Use Node.js 22.18 or newer and run `pnpm run check` and `pnpm pack --dry-run` before reporting complete.

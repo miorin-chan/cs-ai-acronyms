@@ -122,5 +122,5 @@ export interface AcronymLayer {
 | 广度与现代 AI 覆盖 | 默认词表同时覆盖传统 CS 缩写（如 `API`、`HTTPS`、`QUIC`、`NVMe`、`MPLS`、`SIMD`、`POSIX`、`eBPF`、`PCIe`）与现代 AI/工程缩写（如 `LLM`、`RAG`、`ASR`、`MCP`、`MLX`、`CUDA`、`VRAM`、`GGUF`、`ONNX`、`LoRA`、`MoE`、`JSX`、`TSX`、`IPv6`、`K8s`、`IoT`），且不含 `DSH` 等私有项目代号或 `iPadOS`/`i18n` 等非单字符逐念词。 |
 | 噪音与高危词隔离 | 默认词表与经 `projected` 投影后的结果中均不存在任何 `excluded` 黑名单条目（如 `IN`、`IT`、`WIN`、`WEB`、`ADD`、`GET`、`LOG`、`RUN`、`DEV`、`REF`、`ZIP`），亦不存在 `UUIDs`/`DTOs`/`DDMMYY` 等上游噪音或重复规范键。 |
 | 通用多层优先级与保护掩码 | `resolveAcronyms` 按 `layers[]` 顺序正确覆写与停用：工作区层添加 `DSH` 或黑名单中的 `LOG` 均生效；工作区层停用 `iOS` 后，`iOS` 从 `entries` 移除并进入返回的 `disabled` 集合；更高层重新启用 `iOS` 后恢复生效。 |
-| 可复现上游同步与合规 | `sync-upstream.mts` 核对具体子包版本与 `LICENSE` 一致后产出确定性排序的静态模块；`npm pack --dry-run` 包含 `THIRD-PARTY-NOTICES.md` 与 `licenses/`。 |
-| 构建与隔离检查 | `npm run check` 全绿，产物零运行时依赖、零 `@deepseek-ai/` 引用、零 Node 环境类型泄漏。 |
+| 可复现上游同步与合规 | `sync-upstream.mts` 核对具体子包版本与 `LICENSE` 一致后产出确定性排序的静态模块；`pnpm pack --dry-run` 包含 `THIRD-PARTY-NOTICES.md` 与 `licenses/`。 |
+| 构建与隔离检查 | `pnpm run check` 全绿，产物零运行时依赖、零 `@deepseek-ai/` 引用、零 Node 环境类型泄漏。 |

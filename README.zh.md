@@ -42,7 +42,7 @@ const custom = resolveAcronyms([
 如需核对上游新版本与 `LICENSE` 并重新生成快照：
 
 ```sh
-npm run sync:upstream
+pnpm run sync:upstream
 ```
 
 数据范围、排除原则与不变量见 [DESIGN.md](DESIGN.md)，上游许可声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
